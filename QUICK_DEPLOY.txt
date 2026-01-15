@@ -1,0 +1,174 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                     QUICK DEPLOYMENT REFERENCE CARD                           ║
+║                  mETH Yield Tokenizer → Mantle Sepolia                        ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+PREREQUISITES (5 minutes)
+─────────────────────────────────────────────────────────────────────────────
+
+1. Wallet with Mantle Sepolia Network Added
+   └─ Download MetaMask: https://metamask.io
+   └─ Add Network: Chain ID 5003, RPC: https://rpc.sepolia.mantle.xyz
+
+2. Testnet MNT for Gas (minimum 0.1 MNT)
+   └─ Faucet: https://faucet.sepolia.mantle.xyz
+   └─ Paste wallet address → Request Tokens
+
+3. Private Key (from MetaMask)
+   └─ Settings → Security & Privacy → Show Private Key
+   └─ Copy WITHOUT the "0x" prefix
+   └─ Keep SECRET!
+
+─────────────────────────────────────────────────────────────────────────────
+DEPLOYMENT COMMANDS (3 steps, ~3 minutes)
+─────────────────────────────────────────────────────────────────────────────
+
+STEP 1: Setup
+───────────
+cd /Users/piyushjha/Mystuff/teamdotapk/yield-tokenizer/packages/contracts
+cp .env.example .env
+nano .env
+  # Add:
+  # DEPLOYER_PRIVATE_KEY=your_key_here
+  # RPC_URL=https://rpc.sepolia.mantle.xyz
+
+STEP 2: Simulate (Safe, shows what will happen)
+───────────────
+source .env
+forge script script/Deploy.s.sol:DeployScript \
+  --rpc-url $RPC_URL \
+  --private-key $DEPLOYER_PRIVATE_KEY
+
+STEP 3: Deploy (Real deployment, uses gas)
+───────────────
+source .env
+forge script script/Deploy.s.sol:DeployScript \
+  --rpc-url $RPC_URL \
+  --private-key $DEPLOYER_PRIVATE_KEY \
+  --broadcast \
+  --slow
+
+─────────────────────────────────────────────────────────────────────────────
+EXPECTED OUTPUT
+─────────────────────────────────────────────────────────────────────────────
+
+After Step 3, you'll see:
+
+=== Deployment Complete ===
+YieldOracle:    0x[ADDRESS_1]
+YieldStreamer:  0x[ADDRESS_2]
+YieldMETHVault: 0x[ADDRESS_3]
+
+SAVE THESE 3 ADDRESSES! ↑↑↑
+
+─────────────────────────────────────────────────────────────────────────────
+VERIFY DEPLOYMENT (1 minute)
+─────────────────────────────────────────────────────────────────────────────
+
+1. Go to: https://sepolia.mantlescan.xyz
+2. Search for: 0x[YieldMETHVault address]
+3. You should see:
+   ✅ "Contract" label
+   ✅ Code section with bytecode
+   ✅ Your deployment transaction
+
+─────────────────────────────────────────────────────────────────────────────
+UPDATE FRONTEND (.env.local)
+─────────────────────────────────────────────────────────────────────────────
+
+cd ../../frontend
+cat > .env.local << EOF
+NEXT_PUBLIC_ORACLE_ADDRESS=0x[from_deployment]
+NEXT_PUBLIC_STREAMER_ADDRESS=0x[from_deployment]
+NEXT_PUBLIC_VAULT_ADDRESS=0x[from_deployment]
+NEXT_PUBLIC_METH_ADDRESS=0x08f44516d84eb6d0f057b1dd198b928aa7191abd
+NEXT_PUBLIC_CHAIN_ID=5003
+NEXT_PUBLIC_RPC_URL=https://rpc.sepolia.mantle.xyz
+EOF
+
+─────────────────────────────────────────────────────────────────────────────
+NETWORK INFO
+─────────────────────────────────────────────────────────────────────────────
+
+Network:      Mantle Sepolia Testnet
+Chain ID:     5003
+RPC:          https://rpc.sepolia.mantle.xyz
+Explorer:     https://sepolia.mantlescan.xyz
+Faucet:       https://faucet.sepolia.mantle.xyz
+Native Token: MNT
+
+mETH Address: 0x08f44516d84eb6d0f057b1dd198b928aa7191abd
+
+─────────────────────────────────────────────────────────────────────────────
+COMMON ISSUES & FIXES
+─────────────────────────────────────────────────────────────────────────────
+
+Issue: "Insufficient funds for gas"
+→ Get more MNT from faucet: https://faucet.sepolia.mantle.xyz
+
+Issue: "Invalid private key format"
+→ Must be 64 hex chars without "0x" prefix
+
+Issue: "RPC connection failed"
+→ Check internet or try alternative RPC
+
+Issue: Deployment hangs
+→ Wait 2-3 minutes (blockchain takes time)
+→ Or press Ctrl+C and check explorer
+
+Issue: "Nonce too high"
+→ Wait a few minutes and retry
+→ Check explorer for pending transactions
+
+─────────────────────────────────────────────────────────────────────────────
+AFTER DEPLOYMENT
+─────────────────────────────────────────────────────────────────────────────
+
+✅ Contracts deployed!
+✅ Addresses saved to .env.local
+✅ Frontend configured
+→ Start building frontend components (DEPLOYMENT_CHECKLIST.md)
+
+─────────────────────────────────────────────────────────────────────────────
+TIMELINE
+─────────────────────────────────────────────────────────────────────────────
+
+Get testnet MNT:       5 minutes
+Setup .env:            2 minutes
+Simulate deployment:   30 seconds
+Real deployment:       1-2 minutes
+Verify on explorer:    1 minute
+Update frontend .env:  1 minute
+──────────────────────────────────
+TOTAL:                 ~12 minutes
+
+─────────────────────────────────────────────────────────────────────────────
+SECURITY REMINDERS
+─────────────────────────────────────────────────────────────────────────────
+
+❌ DO NOT:
+  - Commit .env to git
+  - Share private key
+  - Use mainnet key on testnet
+  - Reuse testnet key elsewhere
+
+✅ DO:
+  - Keep addresses safe (can share)
+  - Delete .env after deployment
+  - Verify on explorer
+  - Save contract addresses
+
+─────────────────────────────────────────────────────────────────────────────
+NEXT STEPS
+─────────────────────────────────────────────────────────────────────────────
+
+1. Follow deployment steps above (15 minutes)
+2. Save the 3 contract addresses
+3. Update frontend .env.local
+4. Start building frontend: DEPLOYMENT_CHECKLIST.md
+
+─────────────────────────────────────────────────────────────────────────────
+
+Ready? Start with Step 1 above! 🚀
+
+For detailed help: Read STEP_BY_STEP_DEPLOY.md

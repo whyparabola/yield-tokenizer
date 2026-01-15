@@ -1,0 +1,43 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Testing
+coverage
+*.lcov
+
+# Next.js
+.next/
+out/
+build
+dist/
+
+# Production
+*.log
+logs
+*.log*
+
+# Misc
+.DS_Store
+*.pem
+.env
+.env*.local
+.vscode
+.idea
+
+# Foundry/Hardhat
+cache/
+artifacts/
+typechain-types/
+out/
+broadcast/
+deployments/
+
+# Turbo
+.turbo
+
+# Temporary files
+*.swp
+*.swo
+*~
